@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Poppins', sans-serif;
+    color: #4A322C;
+    background-color: #FFFDF9;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+/* Custom Luxury Ribbon and Badge Styles matching user mockups */
+.ribbon-banner {
+  background: linear-gradient(135deg, #E6437B 0%, #D94D7D 50%, #C03668 100%);
+  color: white;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(217, 77, 125, 0.3);
+}
+
+.gold-ribbon-tag {
+  background: linear-gradient(135deg, #FBE09A 0%, #E5B869 50%, #C99742 100%);
+  color: #38240D;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(201, 151, 66, 0.35);
+}
+
+.luxury-arch-card {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-left-radius: 1.5rem;
+  border-bottom-right-radius: 1.5rem;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.luxury-arch-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 15px 30px rgba(217, 77, 125, 0.18);
+}
+
+/* Custom glassmorphism card */
+.glass-pink {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 166, 184, 0.35);
+}
+
+/* Pink button glow */
+.btn-pink-gradient {
+  background: linear-gradient(135deg, #E85B88 0%, #D94D7D 50%, #C03668 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4px 18px rgba(217, 77, 125, 0.32);
+  transition: all 0.25s ease;
+}
+
+.btn-pink-gradient:hover {
+  background: linear-gradient(135deg, #F06A95 0%, #E14478 50%, #B02050 100%);
+  box-shadow: 0 6px 22px rgba(217, 77, 125, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-pink-outline {
+  border: 1.5px solid #D94D7D;
+  color: #D94D7D;
+  background-color: transparent;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.btn-pink-outline:hover {
+  background-color: #FDF2F5;
+  border-color: #C03668;
+  color: #C03668;
+  transform: translateY(-1px);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF4ED;
+}
+::-webkit-scrollbar-thumb {
+  background: #E8A6B8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D94D7D;
+}
