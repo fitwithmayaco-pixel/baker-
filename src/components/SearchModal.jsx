@@ -98,9 +98,9 @@ export default function SearchModal() {
                         className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[#FAF4ED] cursor-pointer transition-colors border border-transparent hover:border-[#FCE7ED]"
                       >
                         <img
-                          src={product.image}
-                          alt={product.title}
-                          className="w-12 h-12 rounded-xl object-cover"
+                          src={product.image || ''}
+                          alt={product.title || 'Product'}
+                          className="w-12 h-12 rounded-xl object-cover bg-[#FAF4ED]"
                         />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-[#4A322C] truncate">{product.title}</p>
@@ -129,9 +129,9 @@ export default function SearchModal() {
                         className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[#FAF4ED] cursor-pointer transition-colors border border-transparent hover:border-[#FCE7ED]"
                       >
                         <img
-                          src={recipe.image}
-                          alt={recipe.title}
-                          className="w-12 h-12 rounded-xl object-cover"
+                          src={recipe.image || ''}
+                          alt={recipe.title || 'Recipe'}
+                          className="w-12 h-12 rounded-xl object-cover bg-[#FAF4ED]"
                         />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-[#4A322C] truncate">{recipe.title}</p>

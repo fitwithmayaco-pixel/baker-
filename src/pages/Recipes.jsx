@@ -123,8 +123,8 @@ export default function Recipes() {
                       {recipe.category}
                     </span>
                     <img
-                      src={recipe.image}
-                      alt={recipe.title}
+                      src={recipe.image || ''}
+                      alt={recipe.title || 'Recipe'}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>

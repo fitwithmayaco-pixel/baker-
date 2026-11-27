@@ -5,6 +5,7 @@ import { useShop } from '../context/ShopContext';
 
 export default function ProductCard({ product }) {
   const { isInWishlist, toggleWishlist, buyOnGumroad } = useShop();
+  if (!product) return null;
   const wishlisted = isInWishlist(product.id);
 
   return (

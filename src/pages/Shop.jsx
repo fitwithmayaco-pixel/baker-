@@ -314,8 +314,8 @@ export default function Shop() {
                     className="bg-white rounded-2xl border border-[#FCE7ED] p-4 shadow-card hover:shadow-luxury transition-all flex flex-col sm:flex-row items-center gap-6"
                   >
                     <img
-                      src={product.image}
-                      alt={product.title}
+                      src={product.image || ''}
+                      alt={product.title || 'Product'}
                       className="w-full sm:w-44 h-44 object-cover rounded-xl bg-[#FAF4ED]"
                     />
                     <div className="flex-1 space-y-2 text-center sm:text-left">

@@ -19,11 +19,11 @@ import { useShop } from '../context/ShopContext';
 import ProductCard from '../components/ProductCard';
 
 export default function Home() {
-  const { products, categories, recipes, buyOnGumroad } = useShop();
+  const { products = [], categories = [], recipes = [], buyOnGumroad } = useShop();
 
-  const bestsellerProducts = products.filter(p => p.isBestseller || p.badge === 'Bestseller' || p.badge === 'Popular').slice(0, 4);
-  const featuredCookbook = products.find(p => p.id === 'ultimate-dessert-cookbook') || products[0];
-  const recentRecipes = recipes.slice(0, 3);
+  const bestsellerProducts = (products || []).filter(p => p && (p.isBestseller || p.badge === 'Bestseller' || p.badge === 'Popular')).slice(0, 4);
+  const featuredCookbook = (products || []).find(p => p && p.id === 'ultimate-dessert-cookbook') || (products && products[0]) || null;
+  const recentRecipes = (recipes || []).slice(0, 3);
 
   return (
     <div className="space-y-20 pb-16">
@@ -259,102 +259,108 @@ export default function Home() {
 
 
       {/* 4. FEATURED COOKBOOK MASTER SHOWCASE (Spotlight on 40-Page Master Guide) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-[#FAF4ED] via-white to-[#FAF4ED] rounded-3xl border border-[#FCE7ED] p-8 sm:p-12 shadow-luxury relative overflow-hidden">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {featuredCookbook && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-gradient-to-r from-[#FAF4ED] via-white to-[#FAF4ED] rounded-3xl border border-[#FCE7ED] p-8 sm:p-12 shadow-luxury relative overflow-hidden">
             
-            {/* Visual Preview Left */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-sm">
-                <div className="absolute -top-4 -left-4 z-20 gold-ribbon-tag text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md">
-                  ★ Flagship Edition
-                </div>
-                <div className="absolute top-4 -right-2 z-20 bg-[#D94D7D] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
-                  40 Pages
-                </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              
+              {/* Visual Preview Left */}
+              <div className="lg:col-span-5 relative">
+                <div className="relative mx-auto max-w-sm">
+                  <div className="absolute -top-4 -left-4 z-20 gold-ribbon-tag text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md">
+                    ★ Flagship Edition
+                  </div>
+                  <div className="absolute top-4 -right-2 z-20 bg-[#D94D7D] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+                    {featuredCookbook.pages || 40} Pages
+                  </div>
 
-                <div className="rounded-2xl overflow-hidden shadow-2xl border-2 border-[#FAF4ED]">
-                  <img
-                    src={featuredCookbook.image}
-                    alt={featuredCookbook.title}
-                    className="w-full h-auto object-cover"
-                  />
+                  <div className="rounded-2xl overflow-hidden shadow-2xl border-2 border-[#FAF4ED]">
+                    <img
+                      src={featuredCookbook.image || ''}
+                      alt={featuredCookbook.title || 'Cookbook'}
+                      className="w-full h-auto object-cover"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Content Right */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#D94D7D]">
-                  Spotlight Release
-                </span>
-                <h3 className="font-playfair text-3xl sm:text-4xl font-bold text-[#4A322C]">
-                  {featuredCookbook.title}
-                </h3>
-                <div className="flex items-center gap-3 pt-1">
-                  <div className="flex items-center text-[#E5B869]">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-[#E5B869]" />
+              {/* Content Right */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#D94D7D]">
+                    Spotlight Release
+                  </span>
+                  <h3 className="font-playfair text-3xl sm:text-4xl font-bold text-[#4A322C]">
+                    {featuredCookbook.title}
+                  </h3>
+                  <div className="flex items-center gap-3 pt-1">
+                    <div className="flex items-center text-[#E5B869]">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-[#E5B869]" />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold text-[#4A322C]">5.0 / 5.0 ({featuredCookbook.reviewCount || 128} verified baker reviews)</span>
+                  </div>
+                </div>
+
+                <p className="text-sm sm:text-base text-[#8B6258] leading-relaxed">
+                  {featuredCookbook.description}
+                </p>
+
+                {/* Feature Checklist */}
+                {Array.isArray(featuredCookbook.whatsIncluded) && featuredCookbook.whatsIncluded.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#4A322C] font-medium">
+                    {featuredCookbook.whatsIncluded.slice(0, 4).map((item, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#D94D7D] shrink-0" />
+                        <span>{item}</span>
+                      </div>
                     ))}
                   </div>
-                  <span className="text-xs font-semibold text-[#4A322C]">5.0 / 5.0 (128 verified baker reviews)</span>
-                </div>
-              </div>
+                )}
 
-              <p className="text-sm sm:text-base text-[#8B6258] leading-relaxed">
-                {featuredCookbook.description}
-              </p>
-
-              {/* Feature Checklist */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#4A322C] font-medium">
-                {featuredCookbook.whatsIncluded.slice(0, 4).map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#D94D7D] shrink-0" />
-                    <span>{item}</span>
+                {/* Price & Purchase CTA */}
+                <div className="pt-4 flex flex-col sm:flex-row items-center gap-4">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-playfair text-3xl font-bold text-[#D94D7D]">
+                      ${(featuredCookbook.price || 0).toFixed(2)}
+                    </span>
+                    {featuredCookbook.originalPrice && (
+                      <span className="text-sm text-[#A7837A] line-through">
+                        ${featuredCookbook.originalPrice.toFixed(2)}
+                      </span>
+                    )}
+                    <span className="text-xs font-bold text-[#D94D7D] bg-[#FCE7ED] px-2 py-0.5 rounded-full">
+                      Save 50%
+                    </span>
                   </div>
-                ))}
-              </div>
 
-              {/* Price & Purchase CTA */}
-              <div className="pt-4 flex flex-col sm:flex-row items-center gap-4">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-playfair text-3xl font-bold text-[#D94D7D]">
-                    ${featuredCookbook.price.toFixed(2)}
-                  </span>
-                  <span className="text-sm text-[#A7837A] line-through">
-                    ${featuredCookbook.originalPrice.toFixed(2)}
-                  </span>
-                  <span className="text-xs font-bold text-[#D94D7D] bg-[#FCE7ED] px-2 py-0.5 rounded-full">
-                    Save 50%
-                  </span>
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <button
+                      onClick={() => buyOnGumroad(featuredCookbook)}
+                      className="flex-1 sm:flex-none btn-pink-gradient px-8 py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Instant Download on Gumroad</span>
+                    </button>
+
+                    <Link
+                      to={`/product/${featuredCookbook.id}`}
+                      className="btn-pink-outline px-5 py-3 rounded-full text-sm font-semibold flex items-center justify-center"
+                    >
+                      Details
+                    </Link>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                  <button
-                    onClick={() => buyOnGumroad(featuredCookbook)}
-                    className="flex-1 sm:flex-none btn-pink-gradient px-8 py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>Instant Download on Gumroad</span>
-                  </button>
-
-                  <Link
-                    to={`/product/${featuredCookbook.id}`}
-                    className="btn-pink-outline px-5 py-3 rounded-full text-sm font-semibold flex items-center justify-center"
-                  >
-                    Details
-                  </Link>
-                </div>
               </div>
 
             </div>
 
           </div>
-
-        </div>
-      </section>
+        </section>
+      )}
 
 
       {/* 5. ABOUT SWEET OVEN STUDIO (Matching User Mockup Image 3) */}

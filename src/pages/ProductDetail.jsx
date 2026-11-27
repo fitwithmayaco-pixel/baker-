@@ -22,11 +22,31 @@ import ProductCard from '../components/ProductCard';
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { products, buyOnGumroad, isInWishlist, toggleWishlist, showToast } = useShop();
+  const { products = [], buyOnGumroad, isInWishlist, toggleWishlist, showToast } = useShop();
 
-  const product = products.find(p => p.id === id) || products[0];
+  const product = (products && products.length > 0)
+    ? (products.find(p => p && p.id === id) || products[0])
+    : null;
+
   const [activeImage, setActiveImage] = useState(0);
   const [activeTab, setActiveTab] = useState('description'); // 'description', 'download', 'reviews'
+
+  if (!product) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center space-y-5">
+        <div className="w-16 h-16 mx-auto rounded-full bg-[#FCE7ED] flex items-center justify-center text-3xl">
+          🧁
+        </div>
+        <h2 className="font-playfair text-3xl font-bold text-[#4A322C]">Guide Not Found</h2>
+        <p className="text-[#8B6258] text-sm max-w-md mx-auto">
+          The requested baking master guide or digital cookbook is currently unavailable.
+        </p>
+        <Link to="/shop" className="inline-block btn-pink-gradient px-8 py-3 rounded-full text-xs font-semibold shadow-soft-pink">
+          Browse All Products
+        </Link>
+      </div>
+    );
+  }
 
   const wishlisted = isInWishlist(product.id);
 
@@ -39,10 +59,10 @@ export default function ProductDetail() {
     ? [product.image, ...additionalImages.filter(img => img !== product.image)]
     : additionalImages;
 
-  const currentImage = gallery[activeImage] || gallery[0] || product.image;
+  const currentImage = gallery[activeImage] || gallery[0] || product.image || '';
 
-  const relatedProducts = products
-    .filter(p => p.id !== product.id && (p.category === product.category || p.featured))
+  const relatedProducts = (products || [])
+    .filter(p => p && p.id !== product.id && (p.category === product.category || p.featured))
     .slice(0, 4);
 
   const handleShare = () => {

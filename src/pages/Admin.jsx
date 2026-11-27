@@ -373,8 +373,8 @@ export default function Admin() {
                     <tr key={prod.id} className="hover:bg-[#FFFDF9] transition-colors">
                       <td className="p-4 flex items-center gap-3">
                         <img
-                          src={prod.image}
-                          alt={prod.title}
+                          src={prod.image || ''}
+                          alt={prod.title || 'Product'}
                           className="w-12 h-12 rounded-xl object-cover shrink-0 bg-[#FAF4ED]"
                         />
                         <div className="min-w-0 max-w-xs">
@@ -459,8 +459,8 @@ export default function Admin() {
               <div key={rec.id} className="bg-white rounded-3xl border border-[#FCE7ED] p-4 shadow-card flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
                   <img
-                    src={rec.image}
-                    alt={rec.title}
+                    src={rec.image || ''}
+                    alt={rec.title || 'Recipe'}
                     className="w-full h-36 object-cover rounded-2xl bg-[#FAF4ED]"
                   />
                   <div>

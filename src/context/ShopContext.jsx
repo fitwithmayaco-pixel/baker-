@@ -9,7 +9,10 @@ export function ShopProvider({ children }) {
     const saved = localStorage.getItem('sweetoven_products');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
       } catch (e) {
         // Fallback to initial
       }
@@ -22,7 +25,10 @@ export function ShopProvider({ children }) {
     const saved = localStorage.getItem('sweetoven_recipes');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
       } catch (e) {
         // Fallback to initial
       }

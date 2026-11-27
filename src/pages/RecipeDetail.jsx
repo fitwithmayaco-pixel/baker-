@@ -18,13 +18,34 @@ import { useShop } from '../context/ShopContext';
 export default function RecipeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { recipes, products, buyOnGumroad } = useShop();
+  const { recipes = [], products = [], buyOnGumroad } = useShop();
 
-  const recipe = recipes.find(r => r.id === id) || recipes[0];
-  const featuredCookbook = products.find(p => p.id === 'ultimate-dessert-cookbook') || products[0];
+  const recipe = (recipes && recipes.length > 0)
+    ? (recipes.find(r => r && r.id === id) || recipes[0])
+    : null;
+  const featuredCookbook = (products && products.length > 0)
+    ? (products.find(p => p && p.id === 'ultimate-dessert-cookbook') || products[0])
+    : null;
 
   // Interactive checked ingredients state
   const [checkedIngredients, setCheckedIngredients] = useState({});
+
+  if (!recipe) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center space-y-5">
+        <div className="w-16 h-16 mx-auto rounded-full bg-[#FCE7ED] flex items-center justify-center text-3xl">
+          🍓
+        </div>
+        <h2 className="font-playfair text-3xl font-bold text-[#4A322C]">Recipe Not Found</h2>
+        <p className="text-[#8B6258] text-sm max-w-md mx-auto">
+          The requested studio recipe does not exist or has been removed.
+        </p>
+        <Link to="/recipes" className="inline-block btn-pink-gradient px-8 py-3 rounded-full text-xs font-semibold shadow-soft-pink">
+          Browse All Recipes
+        </Link>
+      </div>
+    );
+  }
 
   const toggleIngredient = (idx) => {
     setCheckedIngredients(prev => ({
@@ -219,28 +240,30 @@ export default function RecipeDetail() {
         )}
 
         {/* 8. GUMROAD DIGITAL COOKBOOK PROMO CARD */}
-        <div className="bg-gradient-to-r from-[#FCE7ED] to-[#FFFDF9] rounded-3xl p-6 sm:p-8 border border-[#E8A6B8] shadow-soft-pink flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center sm:text-left">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#D94D7D] bg-white px-3 py-1 rounded-full shadow-2xs">
-              Complete Digital Masterclass
-            </span>
-            <h3 className="font-playfair text-xl sm:text-2xl font-bold text-[#4A322C]">
-              Love this recipe? Get the Full 40-Page Dessert Cookbook
-            </h3>
-            <p className="text-xs text-[#8B6258] max-w-md">
-              Unlock 15 signature bakery master recipes, printable templates, and lifetime free updates on Gumroad for only $9.99!
-            </p>
-          </div>
+        {featuredCookbook && (
+          <div className="bg-gradient-to-r from-[#FCE7ED] to-[#FFFDF9] rounded-3xl p-6 sm:p-8 border border-[#E8A6B8] shadow-soft-pink flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center sm:text-left">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#D94D7D] bg-white px-3 py-1 rounded-full shadow-2xs">
+                Complete Digital Masterclass
+              </span>
+              <h3 className="font-playfair text-xl sm:text-2xl font-bold text-[#4A322C]">
+                Love this recipe? Get the Full 40-Page Dessert Cookbook
+              </h3>
+              <p className="text-xs text-[#8B6258] max-w-md">
+                Unlock 15 signature bakery master recipes, printable templates, and lifetime free updates on Gumroad for only $9.99!
+              </p>
+            </div>
 
-          <button
-            onClick={() => buyOnGumroad(featuredCookbook)}
-            className="btn-pink-gradient px-8 py-3.5 rounded-full text-xs sm:text-sm font-semibold shrink-0 flex items-center gap-2 shadow-md"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Buy on Gumroad ($9.99)</span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-          </button>
-        </div>
+            <button
+              onClick={() => buyOnGumroad(featuredCookbook)}
+              className="btn-pink-gradient px-8 py-3.5 rounded-full text-xs sm:text-sm font-semibold shrink-0 flex items-center gap-2 shadow-md"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>Buy on Gumroad (${(featuredCookbook.price || 9.99).toFixed(2)})</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </button>
+          </div>
+        )}
 
       </div>
 
