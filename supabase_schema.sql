@@ -128,6 +128,9 @@ CREATE TABLE IF NOT EXISTS public.recipes (
   difficulty TEXT,
   featured BOOLEAN DEFAULT false,
   image TEXT,
+  "pdfUrl" TEXT,
+  "pdfName" TEXT,
+  "pdfSize" TEXT,
   summary TEXT,
   story TEXT,
   ingredients JSONB DEFAULT '[]'::jsonb,
@@ -135,6 +138,11 @@ CREATE TABLE IF NOT EXISTS public.recipes (
   "proTips" JSONB DEFAULT '[]'::jsonb,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Ensure Recipe PDF columns exist even if table was already created earlier:
+ALTER TABLE public.recipes ADD COLUMN IF NOT EXISTS "pdfUrl" TEXT;
+ALTER TABLE public.recipes ADD COLUMN IF NOT EXISTS "pdfName" TEXT;
+ALTER TABLE public.recipes ADD COLUMN IF NOT EXISTS "pdfSize" TEXT;
 
 -- Permissions
 GRANT ALL ON TABLE public.products TO authenticated;

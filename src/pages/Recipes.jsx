@@ -7,7 +7,8 @@ import {
   ArrowRight, 
   Sparkles, 
   Search,
-  BookOpen
+  BookOpen,
+  FileText
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 
@@ -118,6 +119,11 @@ export default function Recipes() {
                       <div className="absolute top-3 left-3 z-10 bg-[#D94D7D] text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
                         Featured
                       </div>
+                    )}
+                    {recipe.pdfUrl && (
+                      <span className="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur-xs text-[#D94D7D] border border-[#E8A6B8] text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1">
+                        <FileText className="w-3 h-3" /> Free PDF
+                      </span>
                     )}
                     <span className="absolute bottom-3 right-3 z-10 bg-white/90 text-[#4A322C] text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">
                       {recipe.category}

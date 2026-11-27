@@ -11,7 +11,11 @@ import {
   CheckCircle2, 
   Sparkles,
   ShoppingBag,
-  ExternalLink
+  ExternalLink,
+  FileText,
+  Download,
+  BookOpen,
+  X
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 
@@ -29,6 +33,9 @@ export default function RecipeDetail() {
 
   // Interactive checked ingredients state
   const [checkedIngredients, setCheckedIngredients] = useState({});
+
+  // PDF Reader Modal state
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
 
   if (!recipe) {
     return (
@@ -140,6 +147,54 @@ export default function RecipeDetail() {
             <Printer className="w-3.5 h-3.5 text-[#D94D7D]" /> Print Recipe
           </button>
         </div>
+
+        {/* 3.1 FREE PRINTABLE PDF GUIDE CARD (When PDF is attached) */}
+        {recipe.pdfUrl && (
+          <div className="bg-gradient-to-r from-[#FAF4ED] via-white to-[#FCE7ED] rounded-3xl p-5 sm:p-7 border-2 border-[#E8A6B8] shadow-card flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden">
+            <div className="flex items-center gap-4 text-center sm:text-left">
+              <div className="w-14 h-14 rounded-2xl bg-[#FCE7ED] border border-[#E8A6B8] flex items-center justify-center text-[#D94D7D] shrink-0 shadow-xs">
+                <FileText className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 justify-center sm:justify-start">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#D94D7D] bg-[#FCE7ED] px-2.5 py-0.5 rounded-full border border-[#E8A6B8]">
+                    Free Printable PDF Guide
+                  </span>
+                  {recipe.pdfSize && (
+                    <span className="text-[11px] text-[#A7837A] font-medium">({recipe.pdfSize})</span>
+                  )}
+                </div>
+                <h3 className="font-playfair text-lg sm:text-xl font-bold text-[#4A322C]">
+                  {recipe.pdfName || `${recipe.title} — Printable Master PDF`}
+                </h3>
+                <p className="text-xs text-[#8B6258]">
+                  Read online with our stylish reader or download the printable PDF card for free.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-center">
+              <button
+                onClick={() => setPdfModalOpen(true)}
+                className="btn-pink-gradient px-6 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xs hover:scale-105 transition-transform"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Read Online Free</span>
+              </button>
+
+              <a
+                href={recipe.pdfUrl}
+                download={recipe.pdfName || `${recipe.title}.pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2.5 rounded-full bg-white hover:bg-[#FCE7ED] border border-[#E8A6B8] text-xs font-semibold text-[#D94D7D] shadow-xs flex items-center gap-1.5 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download PDF</span>
+              </a>
+            </div>
+          </div>
+        )}
 
         {/* 4. STORY / CHEF NOTE */}
         {recipe.story && (
@@ -266,6 +321,97 @@ export default function RecipeDetail() {
         )}
 
       </div>
+
+      {/* 9. STYLISH FULL-SCREEN PDF READER MODAL */}
+      {pdfModalOpen && recipe.pdfUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md animate-fadeIn">
+          <div className="bg-[#FAF4ED] w-full max-w-5xl h-[92vh] rounded-3xl border-2 border-[#E8A6B8] shadow-2xl flex flex-col overflow-hidden">
+            
+            {/* Reader Top Bar */}
+            <div className="px-5 py-3.5 bg-white border-b border-[#FCE7ED] flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#FCE7ED] border border-[#E8A6B8] flex items-center justify-center text-[#D94D7D] shrink-0">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-playfair text-sm sm:text-base font-bold text-[#4A322C] truncate">
+                      {recipe.pdfName || `${recipe.title} — Printable Recipe Guide`}
+                    </h4>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCE7ED] text-[#D94D7D] border border-[#E8A6B8] shrink-0">
+                      Free Guide
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#8B6258] block truncate">
+                    Sweet Oven Studio • Printable Master Recipe Reader
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={recipe.pdfUrl}
+                  download={recipe.pdfName || `${recipe.title}.pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FAF4ED] hover:bg-[#FCE7ED] border border-[#E8A6B8] text-xs font-semibold text-[#D94D7D] transition-colors"
+                  title="Download PDF"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </a>
+
+                <button
+                  onClick={() => window.open(recipe.pdfUrl, '_blank')}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FAF4ED] hover:bg-[#FCE7ED] border border-[#E8A6B8] text-xs font-semibold text-[#4A322C] transition-colors"
+                  title="Open in new window"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open in Tab</span>
+                </button>
+
+                <button
+                  onClick={() => setPdfModalOpen(false)}
+                  className="w-9 h-9 rounded-full bg-[#FAF4ED] hover:bg-[#FCE7ED] text-[#8B6258] hover:text-[#D94D7D] flex items-center justify-center transition-colors shadow-2xs"
+                  aria-label="Close reader"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Reader Canvas / Embedded PDF Frame */}
+            <div className="flex-1 w-full bg-stone-100 relative overflow-hidden flex items-center justify-center p-1 sm:p-2">
+              <iframe
+                src={`${recipe.pdfUrl}#toolbar=1&navpanes=0`}
+                title={recipe.title}
+                className="w-full h-full rounded-2xl bg-white shadow-inner border border-stone-200"
+              />
+            </div>
+
+            {/* Reader Bottom Bar */}
+            <div className="px-5 py-2.5 bg-white border-t border-[#FCE7ED] flex items-center justify-between text-xs text-[#8B6258] shrink-0">
+              <span className="truncate">Enjoy baking this recipe from Sweet Oven Studio 🧁</span>
+              <div className="flex items-center gap-3 shrink-0">
+                <a
+                  href={recipe.pdfUrl}
+                  download={recipe.pdfName || `${recipe.title}.pdf`}
+                  className="sm:hidden text-xs font-semibold text-[#D94D7D] flex items-center gap-1"
+                >
+                  <Download className="w-3 h-3" /> Download
+                </a>
+                <button
+                  onClick={() => setPdfModalOpen(false)}
+                  className="btn-pink-gradient px-4 py-1.5 rounded-full text-xs font-semibold"
+                >
+                  Done Reading
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );

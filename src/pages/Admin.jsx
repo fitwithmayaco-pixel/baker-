@@ -135,6 +135,32 @@ export default function Admin() {
     e.target.value = '';
   };
 
+  // Recipe PDF upload handler (FileReader -> Base64 data URL)
+  const handleRecipePdfUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      showToast('Please select a valid PDF file (.pdf)', 'info');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      showToast('PDF file size should be less than 15MB', 'info');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setEditingRecipe(prev => ({
+        ...prev,
+        pdfUrl: event.target.result,
+        pdfName: file.name,
+        pdfSize: (file.size / (1024 * 1024)).toFixed(1) + ' MB'
+      }));
+      showToast('Recipe PDF uploaded successfully! 📄', 'success');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   // Multi-file gallery detail images upload handler
   const handleGalleryFilesUpload = (e) => {
     const files = Array.from(e.target.files || []);
@@ -217,6 +243,9 @@ export default function Admin() {
       difficulty: 'Easy',
       featured: false,
       image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80',
+      pdfUrl: '',
+      pdfName: '',
+      pdfSize: '',
       summary: 'A delightful and tested homemade recipe from our studio kitchen.',
       story: 'Created with love for passionate home bakers.',
       ingredients: [
@@ -1007,6 +1036,94 @@ export default function Admin() {
                     >
                       Clear
                     </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Free Printable PDF Upload Section */}
+              <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#FAF4ED] border border-[#F5EADB]">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-[#4A322C] flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-[#D94D7D]" /> Free Printable Recipe PDF
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#FCE7ED] text-[#D94D7D] border border-[#E8A6B8]">
+                      Free Reader
+                    </span>
+                  </label>
+                  <span className="text-[11px] text-[#8B6258]">
+                    {editingRecipe.pdfUrl ? 'PDF Attached' : 'Optional'}
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-[#8B6258] leading-relaxed">
+                  Upload a printable PDF file so visitors can read or download this recipe guide for free online. The paid Gumroad cookbook section will remain active alongside it.
+                </p>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FCE7ED] border border-[#E8A6B8] text-[#D94D7D] font-medium text-xs transition-colors shrink-0 shadow-xs">
+                    <Upload className="w-4 h-4" />
+                    <span>Upload Recipe PDF</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      onChange={handleRecipePdfUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <div className="flex-1">
+                    <input
+                      type="url"
+                      placeholder="Or paste online PDF URL (https://.../guide.pdf)"
+                      value={editingRecipe.pdfUrl || ''}
+                      onChange={(e) => setEditingRecipe({
+                        ...editingRecipe,
+                        pdfUrl: e.target.value,
+                        pdfName: editingRecipe.pdfName || 'Printable-Recipe-Guide.pdf'
+                      })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#F5EADB] focus:outline-none focus:border-[#D94D7D] text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                {editingRecipe.pdfUrl && (
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E8A6B8] shadow-xs">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-lg bg-[#FCE7ED] text-[#D94D7D] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#4A322C] truncate">
+                          {editingRecipe.pdfName || 'Recipe Guide.pdf'}
+                        </p>
+                        <span className="text-[10px] text-[#8B6258]">
+                          {editingRecipe.pdfSize ? `${editingRecipe.pdfSize} • ` : ''}Ready for free online reading
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={editingRecipe.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg bg-[#FAF4ED] hover:bg-[#FCE7ED] text-[#D94D7D] text-xs font-semibold flex items-center gap-1 transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Preview</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setEditingRecipe({
+                          ...editingRecipe,
+                          pdfUrl: '',
+                          pdfName: '',
+                          pdfSize: ''
+                        })}
+                        className="px-2.5 py-1.5 rounded-lg text-xs text-[#A7837A] hover:text-[#D94D7D] hover:bg-[#FCE7ED] transition-colors"
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

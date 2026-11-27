@@ -365,6 +365,9 @@ export const initialRecipes = [
     difficulty: "Intermediate",
     featured: true,
     image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80",
+    pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+    pdfName: "Strawberry-Cream-Cake-Printable-Master-Recipe.pdf",
+    pdfSize: "1.2 MB",
     summary: "A soft, moist and delicious homemade cake with fresh strawberries, silky mascarpone cream, and our signature pastel pink drip.",
     story: "This cake was born from our love of French chantilly and Japanese strawberry shortcakes. It has a pillowy-soft crumb that stays fresh for days and is filled with hand-sliced farm strawberries.",
     ingredients: [
