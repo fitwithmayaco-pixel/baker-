@@ -18,6 +18,7 @@ import {
   X
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { getSafePdfUrl, downloadPdfFile, openPdfInNewTab } from '../utils/pdfHelper';
 
 export default function RecipeDetail() {
   const { id } = useParams();
@@ -182,16 +183,13 @@ export default function RecipeDetail() {
                 <span>Read Online Free</span>
               </button>
 
-              <a
-                href={recipe.pdfUrl}
-                download={recipe.pdfName || `${recipe.title}.pdf`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={() => downloadPdfFile(recipe.pdfUrl, recipe.pdfName || `${recipe.title}.pdf`)}
                 className="px-5 py-2.5 rounded-full bg-white hover:bg-[#FCE7ED] border border-[#E8A6B8] text-xs font-semibold text-[#D94D7D] shadow-xs flex items-center gap-1.5 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download PDF</span>
-              </a>
+              </button>
             </div>
           </div>
         )}
@@ -349,20 +347,17 @@ export default function RecipeDetail() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={recipe.pdfUrl}
-                  download={recipe.pdfName || `${recipe.title}.pdf`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  onClick={() => downloadPdfFile(recipe.pdfUrl, recipe.pdfName || `${recipe.title}.pdf`)}
                   className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FAF4ED] hover:bg-[#FCE7ED] border border-[#E8A6B8] text-xs font-semibold text-[#D94D7D] transition-colors"
                   title="Download PDF"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download</span>
-                </a>
+                </button>
 
                 <button
-                  onClick={() => window.open(recipe.pdfUrl, '_blank')}
+                  onClick={() => openPdfInNewTab(recipe.pdfUrl)}
                   className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FAF4ED] hover:bg-[#FCE7ED] border border-[#E8A6B8] text-xs font-semibold text-[#4A322C] transition-colors"
                   title="Open in new window"
                 >
@@ -382,24 +377,29 @@ export default function RecipeDetail() {
 
             {/* Reader Canvas / Embedded PDF Frame */}
             <div className="flex-1 w-full bg-stone-100 relative overflow-hidden flex items-center justify-center p-1 sm:p-2">
-              <iframe
-                src={`${recipe.pdfUrl}#toolbar=1&navpanes=0`}
-                title={recipe.title}
+              <object
+                data={getSafePdfUrl(recipe.pdfUrl)}
+                type="application/pdf"
                 className="w-full h-full rounded-2xl bg-white shadow-inner border border-stone-200"
-              />
+              >
+                <iframe
+                  src={getSafePdfUrl(recipe.pdfUrl)}
+                  title={recipe.title}
+                  className="w-full h-full rounded-2xl bg-white shadow-inner border border-stone-200"
+                />
+              </object>
             </div>
 
             {/* Reader Bottom Bar */}
             <div className="px-5 py-2.5 bg-white border-t border-[#FCE7ED] flex items-center justify-between text-xs text-[#8B6258] shrink-0">
               <span className="truncate">Enjoy baking this recipe from Sweet Oven Studio 🧁</span>
               <div className="flex items-center gap-3 shrink-0">
-                <a
-                  href={recipe.pdfUrl}
-                  download={recipe.pdfName || `${recipe.title}.pdf`}
+                <button
+                  onClick={() => downloadPdfFile(recipe.pdfUrl, recipe.pdfName || `${recipe.title}.pdf`)}
                   className="sm:hidden text-xs font-semibold text-[#D94D7D] flex items-center gap-1"
                 >
                   <Download className="w-3 h-3" /> Download
-                </a>
+                </button>
                 <button
                   onClick={() => setPdfModalOpen(false)}
                   className="btn-pink-gradient px-4 py-1.5 rounded-full text-xs font-semibold"

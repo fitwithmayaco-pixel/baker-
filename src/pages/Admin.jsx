@@ -20,6 +20,8 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { openPdfInNewTab } from '../utils/pdfHelper';
 
 export default function Admin() {
   const { 
@@ -135,29 +137,67 @@ export default function Admin() {
     e.target.value = '';
   };
 
-  // Recipe PDF upload handler (FileReader -> Base64 data URL)
-  const handleRecipePdfUpload = (e) => {
+  // Recipe PDF upload handler (Direct Supabase Storage CDN upload or Base64 data URL)
+  const handleRecipePdfUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       showToast('Please select a valid PDF file (.pdf)', 'info');
       return;
     }
-    if (file.size > 15 * 1024 * 1024) {
-      showToast('PDF file size should be less than 15MB', 'info');
+    if (file.size > 25 * 1024 * 1024) {
+      showToast('PDF file size should be less than 25MB', 'info');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (event) => {
+
+    const fileSizeStr = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+    showToast('Attaching PDF... 📄', 'info');
+
+    // 1. Try uploading to Supabase Storage bucket 'recipe-pdfs' if configured
+    let uploadedUrl = null;
+    if (isSupabaseConfigured) {
+      try {
+        const cleanName = `recipe-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+        const { data: stData, error: stErr } = await supabase.storage
+          .from('recipe-pdfs')
+          .upload(cleanName, file, { cacheControl: '3600', upsert: true });
+
+        if (!stErr && stData?.path) {
+          const { data: pubData } = supabase.storage
+            .from('recipe-pdfs')
+            .getPublicUrl(stData.path);
+          if (pubData?.publicUrl) {
+            uploadedUrl = pubData.publicUrl;
+            showToast('PDF uploaded to Supabase Storage! 🚀', 'success');
+          }
+        }
+      } catch (e) {
+        // Fallback to local Base64
+      }
+    }
+
+    if (uploadedUrl) {
       setEditingRecipe(prev => ({
         ...prev,
-        pdfUrl: event.target.result,
+        pdfUrl: uploadedUrl,
         pdfName: file.name,
-        pdfSize: (file.size / (1024 * 1024)).toFixed(1) + ' MB'
+        pdfSize: fileSizeStr
       }));
-      showToast('Recipe PDF uploaded successfully! 📄', 'success');
-    };
-    reader.readAsDataURL(file);
+    } else {
+      // 2. Fallback to FileReader Base64
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setEditingRecipe(prev => ({
+          ...prev,
+          pdfUrl: event.target.result,
+          pdfName: file.name,
+          pdfSize: fileSizeStr
+        }));
+        showToast('Recipe PDF attached! 📄', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
     e.target.value = '';
   };
 
@@ -1102,15 +1142,14 @@ export default function Admin() {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={editingRecipe.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => openPdfInNewTab(editingRecipe.pdfUrl)}
                         className="px-3 py-1.5 rounded-lg bg-[#FAF4ED] hover:bg-[#FCE7ED] text-[#D94D7D] text-xs font-semibold flex items-center gap-1 transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Preview</span>
-                      </a>
+                      </button>
                       <button
                         type="button"
                         onClick={() => setEditingRecipe({
