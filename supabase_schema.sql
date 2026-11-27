@@ -83,3 +83,95 @@ CREATE TRIGGER on_auth_user_created
 -- SET role = 'admin' 
 -- WHERE email = 'YOUR_EMAIL@EXAMPLE.COM';
 -- ==============================================================================
+
+-- ==============================================================================
+-- 8. GLOBAL PRODUCTS & RECIPES TABLES (Sync across all browsers and devices)
+-- ==============================================================================
+
+-- Products Table
+CREATE TABLE IF NOT EXISTS public.products (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  subtitle TEXT,
+  price NUMERIC DEFAULT 0,
+  "originalPrice" NUMERIC,
+  category TEXT,
+  "categoryName" TEXT,
+  badge TEXT,
+  rating NUMERIC DEFAULT 5.0,
+  "reviewCount" INTEGER DEFAULT 1,
+  "fileFormat" TEXT,
+  pages INTEGER,
+  "recipesCount" INTEGER,
+  "skillLevel" TEXT,
+  "gumroadUrl" TEXT,
+  image TEXT,
+  gallery JSONB DEFAULT '[]'::jsonb,
+  description TEXT,
+  "whatsIncluded" JSONB DEFAULT '[]'::jsonb,
+  "recipeList" JSONB DEFAULT '[]'::jsonb,
+  featured BOOLEAN DEFAULT false,
+  "isBestseller" BOOLEAN DEFAULT false,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- Recipes Table
+CREATE TABLE IF NOT EXISTS public.recipes (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT,
+  date TEXT,
+  "readTime" TEXT,
+  "prepTime" TEXT,
+  "bakeTime" TEXT,
+  servings TEXT,
+  difficulty TEXT,
+  featured BOOLEAN DEFAULT false,
+  image TEXT,
+  summary TEXT,
+  story TEXT,
+  ingredients JSONB DEFAULT '[]'::jsonb,
+  instructions JSONB DEFAULT '[]'::jsonb,
+  "proTips" JSONB DEFAULT '[]'::jsonb,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- Permissions
+GRANT ALL ON TABLE public.products TO authenticated;
+GRANT ALL ON TABLE public.products TO service_role;
+GRANT SELECT ON TABLE public.products TO anon;
+
+GRANT ALL ON TABLE public.recipes TO authenticated;
+GRANT ALL ON TABLE public.recipes TO service_role;
+GRANT SELECT ON TABLE public.recipes TO anon;
+
+-- Row Level Security
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.recipes ENABLE ROW LEVEL SECURITY;
+
+-- Products RLS: Anyone can view, authenticated users (admin) can create/update/delete
+DROP POLICY IF EXISTS "Public can view products" ON public.products;
+CREATE POLICY "Public can view products"
+  ON public.products FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Authenticated can modify products" ON public.products;
+CREATE POLICY "Authenticated can modify products"
+  ON public.products FOR ALL
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+-- Recipes RLS: Anyone can view, authenticated users (admin) can create/update/delete
+DROP POLICY IF EXISTS "Public can view recipes" ON public.recipes;
+CREATE POLICY "Public can view recipes"
+  ON public.recipes FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Authenticated can modify recipes" ON public.recipes;
+CREATE POLICY "Authenticated can modify recipes"
+  ON public.recipes FOR ALL
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+

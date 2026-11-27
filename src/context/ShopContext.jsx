@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialProducts, initialCategories, initialRecipes } from '../data/mockData';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const ShopContext = createContext();
 
 export function ShopProvider({ children }) {
-  // Products state backed by localStorage
+  // Products state backed by localStorage and Supabase Cloud
   const [products, setProducts] = useState(() => {
     const saved = localStorage.getItem('sweetoven_products');
     if (saved) {
@@ -20,7 +21,7 @@ export function ShopProvider({ children }) {
     return initialProducts;
   });
 
-  // Recipes state backed by localStorage
+  // Recipes state backed by localStorage and Supabase Cloud
   const [recipes, setRecipes] = useState(() => {
     const saved = localStorage.getItem('sweetoven_recipes');
     if (saved) {
@@ -39,6 +40,9 @@ export function ShopProvider({ children }) {
   // Categories
   const [categories] = useState(initialCategories);
 
+  // Cloud sync loading indicator
+  const [isSyncing, setIsSyncing] = useState(false);
+
   // Wishlist
   const [wishlist, setWishlist] = useState(() => {
     const saved = localStorage.getItem('sweetoven_wishlist');
@@ -52,7 +56,42 @@ export function ShopProvider({ children }) {
   // Toast notifications
   const [toast, setToast] = useState(null);
 
-  // Save changes
+  // Fetch real-time products & recipes from Supabase on mount
+  useEffect(() => {
+    async function fetchFromSupabase() {
+      if (!isSupabaseConfigured) return;
+
+      try {
+        // 1. Fetch Products
+        const { data: dbProducts, error: prodErr } = await supabase
+          .from('products')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!prodErr && dbProducts && dbProducts.length > 0) {
+          setProducts(dbProducts);
+          localStorage.setItem('sweetoven_products', JSON.stringify(dbProducts));
+        }
+
+        // 2. Fetch Recipes
+        const { data: dbRecipes, error: recErr } = await supabase
+          .from('recipes')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!recErr && dbRecipes && dbRecipes.length > 0) {
+          setRecipes(dbRecipes);
+          localStorage.setItem('sweetoven_recipes', JSON.stringify(dbRecipes));
+        }
+      } catch (err) {
+        // Fallback smoothly to local data if network fails
+      }
+    }
+
+    fetchFromSupabase();
+  }, []);
+
+  // Save changes locally in localStorage as offline cache
   useEffect(() => {
     localStorage.setItem('sweetoven_products', JSON.stringify(products));
   }, [products]);
@@ -92,50 +131,134 @@ export function ShopProvider({ children }) {
     const url = product.gumroadUrl || `https://sweetovenstudio.gumroad.com/l/${product.id}`;
     showToast(`Redirecting to Gumroad for instant download... 🧁`, 'success');
     
-    // If Gumroad overlay script is loaded, we can trigger Gumroad or standard new window open
     setTimeout(() => {
       window.open(url, '_blank', 'noopener,noreferrer');
     }, 450);
   };
 
-  // Admin Product CRUD
-  const updateProduct = (updatedProduct) => {
+  // Admin Product CRUD (Syncs to State, LocalStorage, and Supabase Database)
+  const updateProduct = async (updatedProduct) => {
     setProducts(prev => prev.map(p => p.id === updatedProduct.id ? updatedProduct : p));
     showToast('Product successfully updated! ✨', 'success');
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('products').upsert([updatedProduct]);
+      } catch (err) {
+        // Silently preserve local update
+      }
+    }
   };
 
-  const addProduct = (newProduct) => {
-    setProducts(prev => [newProduct, ...prev]);
+  const addProduct = async (newProduct) => {
+    const productWithDate = {
+      ...newProduct,
+      created_at: newProduct.created_at || new Date().toISOString()
+    };
+    setProducts(prev => [productWithDate, ...prev]);
     showToast('New product created! 🍰', 'success');
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('products').upsert([productWithDate]);
+      } catch (err) {
+        // Silently preserve local update
+      }
+    }
   };
 
-  const deleteProduct = (productId) => {
+  const deleteProduct = async (productId) => {
     setProducts(prev => prev.filter(p => p.id !== productId));
     showToast('Product removed.', 'info');
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('products').delete().eq('id', productId);
+      } catch (err) {
+        // Silently preserve local update
+      }
+    }
   };
 
-  const resetToDefaults = () => {
+  const resetToDefaults = async () => {
     setProducts(initialProducts);
     setRecipes(initialRecipes);
     localStorage.removeItem('sweetoven_products');
     localStorage.removeItem('sweetoven_recipes');
     showToast('Reset all data to default mockups.', 'info');
+
+    if (isSupabaseConfigured) {
+      try {
+        // Sync defaults to Supabase
+        await supabase.from('products').upsert(initialProducts);
+        await supabase.from('recipes').upsert(initialRecipes);
+      } catch (e) {}
+    }
+  };
+
+  // One-click manual push of local products/recipes to Supabase
+  const syncAllToSupabase = async () => {
+    if (!isSupabaseConfigured) {
+      showToast('Supabase is not configured yet. Check your .env or Vercel variables.', 'info');
+      return false;
+    }
+
+    setIsSyncing(true);
+    try {
+      if (products.length > 0) {
+        const { error: pErr } = await supabase.from('products').upsert(products);
+        if (pErr) throw pErr;
+      }
+      if (recipes.length > 0) {
+        const { error: rErr } = await supabase.from('recipes').upsert(recipes);
+        if (rErr) throw rErr;
+      }
+      showToast('All products & recipes successfully synced to Supabase! 🚀', 'success');
+      return true;
+    } catch (error) {
+      showToast(`Sync failed: ${error.message || 'Make sure products table exists in Supabase'}`, 'info');
+      return false;
+    } finally {
+      setIsSyncing(false);
+    }
   };
 
   // Admin Recipe CRUD
-  const updateRecipe = (updatedRecipe) => {
+  const updateRecipe = async (updatedRecipe) => {
     setRecipes(prev => prev.map(r => r.id === updatedRecipe.id ? updatedRecipe : r));
     showToast('Recipe updated! 🍓', 'success');
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('recipes').upsert([updatedRecipe]);
+      } catch (err) {}
+    }
   };
 
-  const addRecipe = (newRecipe) => {
-    setRecipes(prev => [newRecipe, ...prev]);
+  const addRecipe = async (newRecipe) => {
+    const recipeWithDate = {
+      ...newRecipe,
+      created_at: newRecipe.created_at || new Date().toISOString()
+    };
+    setRecipes(prev => [recipeWithDate, ...prev]);
     showToast('New recipe published! 🎂', 'success');
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('recipes').upsert([recipeWithDate]);
+      } catch (err) {}
+    }
   };
 
-  const deleteRecipe = (recipeId) => {
+  const deleteRecipe = async (recipeId) => {
     setRecipes(prev => prev.filter(r => r.id !== recipeId));
     showToast('Recipe removed.', 'info');
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('recipes').delete().eq('id', recipeId);
+      } catch (err) {}
+    }
   };
 
   return (
@@ -159,7 +282,10 @@ export function ShopProvider({ children }) {
       updateRecipe,
       addRecipe,
       deleteRecipe,
-      resetToDefaults
+      resetToDefaults,
+      syncAllToSupabase,
+      isSyncing,
+      isSupabaseConfigured
     }}>
       {children}
     </ShopContext.Provider>

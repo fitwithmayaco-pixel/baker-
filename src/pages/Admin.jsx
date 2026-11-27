@@ -32,7 +32,10 @@ export default function Admin() {
     addRecipe,
     deleteRecipe,
     resetToDefaults,
-    showToast
+    showToast,
+    syncAllToSupabase,
+    isSyncing,
+    isSupabaseConfigured
   } = useShop();
 
   const [activeTab, setActiveTab] = useState('products'); // 'products', 'recipes', 'guide'
@@ -258,16 +261,28 @@ export default function Admin() {
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            if (window.confirm('Reset all products and recipes to the default studio mockups?')) {
-              resetToDefaults();
-            }
-          }}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E8A6B8] text-xs font-semibold text-[#8B6258] hover:text-[#D94D7D] hover:bg-[#FAF4ED] shadow-2xs transition-colors shrink-0"
-        >
-          <RotateCcw className="w-3.5 h-3.5" /> Reset Default Data
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            onClick={syncAllToSupabase}
+            disabled={isSyncing}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl btn-pink-gradient text-xs font-semibold shadow-2xs transition-colors shrink-0 disabled:opacity-50"
+            title="Save your products and recipes to Supabase Database so all browsers and visitors can see them"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{isSyncing ? 'Syncing to Cloud...' : 'Sync to Supabase Cloud'}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (window.confirm('Reset all products and recipes to the default studio mockups?')) {
+                resetToDefaults();
+              }
+            }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E8A6B8] text-xs font-semibold text-[#8B6258] hover:text-[#D94D7D] hover:bg-[#FAF4ED] shadow-2xs transition-colors shrink-0"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Reset Default Data
+          </button>
+        </div>
       </div>
 
       {/* Metric Cards */}
