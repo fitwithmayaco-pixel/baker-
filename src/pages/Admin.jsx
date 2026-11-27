@@ -13,9 +13,11 @@ import {
   ChefHat, 
   DollarSign, 
   Layers, 
-  Info,
-  HelpCircle,
-  FileText
+  Info, 
+  HelpCircle, 
+  FileText,
+  Upload,
+  Image as ImageIcon
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 
@@ -38,6 +40,7 @@ export default function Admin() {
   // Product Edit Modal State
   const [editingProduct, setEditingProduct] = useState(null);
   const [isNewProduct, setIsNewProduct] = useState(false);
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
 
   // Recipe Edit Modal State
   const [editingRecipe, setEditingRecipe] = useState(null);
@@ -45,7 +48,11 @@ export default function Admin() {
 
   // Open Product Editor
   const handleEditProduct = (prod) => {
-    setEditingProduct({ ...prod });
+    setEditingProduct({
+      ...prod,
+      gallery: Array.isArray(prod.gallery) ? [...prod.gallery] : []
+    });
+    setGalleryUrlInput('');
     setIsNewProduct(false);
   };
 
@@ -67,6 +74,7 @@ export default function Admin() {
       skillLevel: 'Beginner',
       gumroadUrl: 'https://sweetovenstudio.gumroad.com/l/your-product-slug',
       image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
+      gallery: [], // Optional additional detail images
       description: 'A newly added digital recipe guide from Sweet Oven Studio.',
       whatsIncluded: [
         'Printable high-resolution PDF',
@@ -80,7 +88,97 @@ export default function Admin() {
       featured: true,
       isBestseller: false
     });
+    setGalleryUrlInput('');
     setIsNewProduct(true);
+  };
+
+  // Cover image file upload handler (FileReader -> Base64)
+  const handleCoverFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Image file should be less than 5MB', 'info');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setEditingProduct(prev => ({
+        ...prev,
+        image: event.target.result
+      }));
+      showToast('Cover image uploaded successfully! 📸', 'success');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  // Recipe image file upload handler (FileReader -> Base64)
+  const handleRecipeImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Image file should be less than 5MB', 'info');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setEditingRecipe(prev => ({
+        ...prev,
+        image: event.target.result
+      }));
+      showToast('Recipe image uploaded successfully! 📸', 'success');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  // Multi-file gallery detail images upload handler
+  const handleGalleryFilesUpload = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    let loadedCount = 0;
+    const newImages = [];
+
+    files.forEach(file => {
+      if (file.size > 5 * 1024 * 1024) {
+        showToast(`Skipped ${file.name} (exceeds 5MB)`, 'info');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        newImages.push(event.target.result);
+        loadedCount++;
+        if (loadedCount === files.length) {
+          setEditingProduct(prev => ({
+            ...prev,
+            gallery: [...(prev.gallery || []), ...newImages]
+          }));
+          showToast(`${newImages.length} detail image(s) added! 🖼️`, 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
+
+  // Add detail image via URL
+  const handleAddGalleryUrl = () => {
+    if (!galleryUrlInput.trim()) return;
+    setEditingProduct(prev => ({
+      ...prev,
+      gallery: [...(prev.gallery || []), galleryUrlInput.trim()]
+    }));
+    setGalleryUrlInput('');
+    showToast('Detail image URL added! 🖼️', 'success');
+  };
+
+  // Remove gallery image by index
+  const handleRemoveGalleryImage = (indexToRemove) => {
+    setEditingProduct(prev => ({
+      ...prev,
+      gallery: (prev.gallery || []).filter((_, idx) => idx !== indexToRemove)
+    }));
   };
 
   const handleSaveProduct = (e) => {
@@ -603,16 +701,155 @@ export default function Admin() {
                 </div>
               </div>
 
-              {/* Image URL */}
-              <div className="space-y-1">
-                <label className="font-bold text-[#4A322C]">Cover Image URL</label>
-                <input
-                  type="url"
-                  required
-                  value={editingProduct.image}
-                  onChange={(e) => setEditingProduct({ ...editingProduct, image: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl bg-[#FAF4ED] border border-[#F5EADB]"
-                />
+              {/* Cover Image (File Upload & URL) */}
+              <div className="space-y-2 p-3.5 rounded-2xl bg-[#FAF4ED] border border-[#F5EADB]">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-[#4A322C] flex items-center gap-1.5">
+                    <ImageIcon className="w-4 h-4 text-[#D94D7D]" /> Cover Image (Main Display)
+                  </label>
+                  <span className="text-[11px] text-[#8B6258]">Upload File or enter URL</span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FCE7ED] border border-[#E8A6B8] text-[#D94D7D] font-medium text-xs transition-colors shrink-0 shadow-xs">
+                    <Upload className="w-4 h-4" />
+                    <span>Upload Cover File</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCoverFileUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <div className="flex-1">
+                    <input
+                      type="url"
+                      placeholder="Or enter image URL (https://...)"
+                      value={editingProduct.image || ''}
+                      onChange={(e) => setEditingProduct({ ...editingProduct, image: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#F5EADB] focus:outline-none focus:border-[#D94D7D] text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                {editingProduct.image && (
+                  <div className="flex items-center gap-3 pt-2 border-t border-[#F5EADB]/80">
+                    <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#E8A6B8] shrink-0 bg-white shadow-xs">
+                      <img
+                        src={editingProduct.image}
+                        alt="Cover preview"
+                        className="w-full h-full object-cover"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      />
+                    </div>
+                    <div className="text-xs text-[#8B6258] flex-1 min-w-0">
+                      <span className="font-semibold text-[#4A322C] block">Cover Image Loaded</span>
+                      <span className="text-[11px] truncate block opacity-75">{editingProduct.image.substring(0, 50)}...</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditingProduct({ ...editingProduct, image: '' })}
+                      className="text-xs text-[#D94D7D] hover:underline shrink-0"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Detail Gallery Images (Optional) */}
+              <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#FAF4ED] border border-[#F5EADB]">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-[#4A322C] flex items-center gap-1.5">
+                    <ImageIcon className="w-4 h-4 text-[#D94D7D]" /> Detail Gallery Images
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#FCE7ED] text-[#D94D7D] border border-[#E8A6B8]">
+                      Optional
+                    </span>
+                  </label>
+                  <span className="text-[11px] text-[#8B6258]">
+                    {editingProduct.gallery?.length || 0} image(s) added
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-[#8B6258] leading-relaxed">
+                  Optional: Add multiple detail photos or mockups for the product page. If left empty, only the main cover image will be displayed with no empty placeholders.
+                </p>
+
+                {/* Upload & URL Controls */}
+                <div className="space-y-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#FCE7ED] border border-[#E8A6B8] text-[#D94D7D] font-medium text-xs transition-colors shrink-0 shadow-xs">
+                      <Upload className="w-4 h-4" />
+                      <span>Upload Detail Files</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        onChange={handleGalleryFilesUpload}
+                        className="hidden"
+                      />
+                    </label>
+
+                    <div className="flex-1 flex gap-1.5">
+                      <input
+                        type="url"
+                        placeholder="Or paste detail image URL (https://...)"
+                        value={galleryUrlInput}
+                        onChange={(e) => setGalleryUrlInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddGalleryUrl();
+                          }
+                        }}
+                        className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#F5EADB] focus:outline-none focus:border-[#D94D7D] text-xs font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddGalleryUrl}
+                        className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FCE7ED] border border-[#E8A6B8] text-[#D94D7D] font-semibold text-xs transition-colors shrink-0"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gallery Thumbnails List */}
+                {editingProduct.gallery && editingProduct.gallery.length > 0 ? (
+                  <div className="space-y-1.5 pt-2 border-t border-[#F5EADB]">
+                    <span className="text-[11px] font-semibold text-[#4A322C] block">
+                      Gallery Images ({editingProduct.gallery.length}):
+                    </span>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                      {editingProduct.gallery.map((imgUrl, idx) => (
+                        <div key={idx} className="relative group rounded-xl overflow-hidden border border-[#E8A6B8] bg-white aspect-square shadow-xs">
+                          <img
+                            src={imgUrl}
+                            alt={`Gallery item ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryImage(idx)}
+                            aria-label="Remove image"
+                            className="absolute top-1 right-1 w-5 h-5 bg-[#D94D7D] text-white rounded-full flex items-center justify-center opacity-90 hover:opacity-100 hover:scale-110 transition-all shadow-md"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                          <span className="absolute bottom-0.5 left-0.5 bg-black/60 text-white text-[9px] px-1 py-0.5 rounded">
+                            #{idx + 1}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-[11px] text-[#8B6258] italic bg-white/70 p-2.5 rounded-xl border border-dashed border-[#F5EADB] text-center">
+                    No extra detail images added. Only the cover image will be displayed on the product detail page.
+                  </div>
+                )}
               </div>
 
               {/* Description */}
@@ -702,15 +939,61 @@ export default function Admin() {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="font-bold text-[#4A322C]">Image URL</label>
-                <input
-                  type="url"
-                  required
-                  value={editingRecipe.image}
-                  onChange={(e) => setEditingRecipe({ ...editingRecipe, image: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl bg-[#FAF4ED] border border-[#F5EADB]"
-                />
+              {/* Recipe Image Upload & URL */}
+              <div className="space-y-2 p-3.5 rounded-2xl bg-[#FAF4ED] border border-[#F5EADB]">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-[#4A322C] flex items-center gap-1.5">
+                    <ImageIcon className="w-4 h-4 text-[#D94D7D]" /> Recipe Image
+                  </label>
+                  <span className="text-[11px] text-[#8B6258]">Upload File or enter URL</span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FCE7ED] border border-[#E8A6B8] text-[#D94D7D] font-medium text-xs transition-colors shrink-0 shadow-xs">
+                    <Upload className="w-4 h-4" />
+                    <span>Upload Image File</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleRecipeImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <div className="flex-1">
+                    <input
+                      type="url"
+                      placeholder="Or enter image URL (https://...)"
+                      value={editingRecipe.image || ''}
+                      onChange={(e) => setEditingRecipe({ ...editingRecipe, image: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#F5EADB] focus:outline-none focus:border-[#D94D7D] text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                {editingRecipe.image && (
+                  <div className="flex items-center gap-3 pt-2 border-t border-[#F5EADB]/80">
+                    <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#E8A6B8] shrink-0 bg-white shadow-xs">
+                      <img
+                        src={editingRecipe.image}
+                        alt="Recipe preview"
+                        className="w-full h-full object-cover"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      />
+                    </div>
+                    <div className="text-xs text-[#8B6258] flex-1 min-w-0">
+                      <span className="font-semibold text-[#4A322C] block">Recipe Image Loaded</span>
+                      <span className="text-[11px] truncate block opacity-75">{editingRecipe.image.substring(0, 50)}...</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditingRecipe({ ...editingRecipe, image: '' })}
+                      className="text-xs text-[#D94D7D] hover:underline shrink-0"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-1">

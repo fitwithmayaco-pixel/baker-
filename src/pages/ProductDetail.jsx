@@ -30,10 +30,16 @@ export default function ProductDetail() {
 
   const wishlisted = isInWishlist(product.id);
 
-  // Gallery items (fallback to product image if gallery is short)
-  const gallery = product.gallery && product.gallery.length > 0
-    ? product.gallery
-    : [product.image];
+  // Gallery items (Ensure cover image is first, followed by optional detail images)
+  const additionalImages = Array.isArray(product.gallery)
+    ? product.gallery.filter(Boolean)
+    : [];
+
+  const gallery = product.image
+    ? [product.image, ...additionalImages.filter(img => img !== product.image)]
+    : additionalImages;
+
+  const currentImage = gallery[activeImage] || gallery[0] || product.image;
 
   const relatedProducts = products
     .filter(p => p.id !== product.id && (p.category === product.category || p.featured))
@@ -101,7 +107,7 @@ export default function ProductDetail() {
               )}
 
               <img
-                src={gallery[activeImage] || product.image}
+                src={currentImage}
                 alt={product.title}
                 className="w-full h-full object-cover rounded-2xl shadow-md transition-all duration-300"
               />
